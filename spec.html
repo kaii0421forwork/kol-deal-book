@@ -24,6 +24,7 @@ th, td { border:1px solid var(--line); padding:4pt 5pt; vertical-align:top; text
 th { background:var(--soft); }
 tr { break-inside:avoid; }
 td:first-child { text-align:center; }
+a { color:var(--accent); }
 .todo { background:var(--todo); padding:0 2pt; border-radius:2pt; }
 .shots { display:grid; grid-template-columns:1fr 1fr; gap:6pt; margin:8pt 0 2pt; }
 .shots img { width:100%; border:1px solid var(--line); border-radius:5pt; }
@@ -37,8 +38,8 @@ td:first-child { text-align:center; }
 <p class="sub">給 KOL 的業配報價試算、檔期月曆與競品撞期提醒</p>
 
 <div class="links">
-  <p><b>線上工具：</b><span class="todo">【待填】https://你的帳號.github.io/kol-deal-book/</span></p>
-  <p><b>GitHub：</b><span class="todo">【待填】https://github.com/你的帳號/kol-deal-book</span></p>
+  <p><b>線上工具：</b><a href="https://kaii0421forwork.github.io/kol-deal-book/">https://kaii0421forwork.github.io/kol-deal-book/</a></p>
+  <p><b>GitHub：</b><a href="https://github.com/kaii0421forwork/kol-deal-book">https://github.com/kaii0421forwork/kol-deal-book</a></p>
   <p class="note">單一 HTML 檔，打開就能用，不用安裝、帳號或 API 金鑰。資料只存在瀏覽器，不上傳。示範的品牌、金額與檔期都是虛構的。</p>
 </div>
 
@@ -75,28 +76,28 @@ td:first-child { text-align:center; }
 </ol>
 
 <h2>4. Eval</h2>
-<p class="note">「AI 判斷」：由 AI 用無頭瀏覽器（Chromium）自動操作工具，桌機和手機寬 375 像素各跑一次。「我親手試」：我自己用手機和筆電各點一次。</p>
+<p class="note">「AI 判斷」：由 AI 用無頭瀏覽器（Chromium）自動操作工具，桌機和手機寬 375 像素各跑一次。「我親手試」：我自己照驗收條件實際點一次（在 AI 修正之後）。</p>
 <table>
   <colgroup><col style="width:4%"><col style="width:12%"><col style="width:38%"><col style="width:22%"><col style="width:24%"></colgroup>
   <thead><tr><th>#</th><th>項目</th><th>AI 判斷</th><th>我親手試的結果</th><th>修了什麼</th></tr></thead>
   <tbody>
-    <tr><td>1</td><td>US1 報價與複製</td><td>通過。報價 NT$ 24,600、底價 NT$ 22,100，明細相符；讀回剪貼簿，內容包含品牌名、項目、授權 30 天與金額。</td><td><span class="todo">【待填】</span></td><td>—</td></tr>
-    <tr><td>2</td><td>US2 撞期提醒</td><td>通過。出現「只隔 2 天，排他期是前後 14 天」；第一次按儲存沒有關閉表單，第二次才存；清單上出現 2 個「撞期」標記。</td><td><span class="todo">【待填】</span></td><td>—</td></tr>
-    <tr><td>3</td><td>US3 本月收入</td><td>通過。72,000／54,000／15,000；改狀態後變成 87,000／69,000／0。重新整理後資料還在。</td><td><span class="todo">【待填】</span></td><td>—</td></tr>
-    <tr><td>4</td><td>亂輸入</td><td>粉絲數填 -50 或「四萬」會跳出錯誤；全形「０」可以正確讀；品牌名留白、金額 -5 都擋下並提示；&lt;script&gt; 只顯示成文字；超長品牌名會截斷並加省略號；沒有 undefined、NaN。<b>沒過一處：</b>數量欄清空時，總價還停在舊的數字。</td><td><span class="todo">【待填】</span></td><td>數量不合法時以 0 計算，總價立刻更新，並顯示「數量要是 1 到 20 的整數」。</td></tr>
-    <tr><td>5</td><td>手機（寬 375 像素）</td><td>三個分頁整頁寬都是 375 像素，不用左右捲。<b>沒過兩處：</b>月曆的「‹ 本月 ›」按鈕只有 36 像素高；收入卡片的「NT$」被擠到另一行。</td><td><span class="todo">【待填】</span></td><td>手機上的按鈕改成至少 44 像素高；卡片數字縮小字級、不換行。重測後所有按鈕都至少 44×44。</td></tr>
+    <tr><td>1</td><td>US1 報價與複製</td><td>通過。報價 NT$ 24,600、底價 NT$ 22,100，明細相符；讀回剪貼簿，內容包含品牌名、項目、授權 30 天與金額。</td><td>通過。</td><td>—</td></tr>
+    <tr><td>2</td><td>US2 撞期提醒</td><td>通過。出現「只隔 2 天，排他期是前後 14 天」；第一次按儲存沒有關閉表單，第二次才存；清單上出現 2 個「撞期」標記。</td><td>通過。</td><td>—</td></tr>
+    <tr><td>3</td><td>US3 本月收入</td><td>通過。72,000／54,000／15,000；改狀態後變成 87,000／69,000／0。重新整理後資料還在。</td><td>通過。</td><td>—</td></tr>
+    <tr><td>4</td><td>亂輸入</td><td>粉絲數填 -50 或「四萬」會跳出錯誤；全形「０」可以正確讀；品牌名留白、金額 -5 都擋下並提示；&lt;script&gt; 只顯示成文字；超長品牌名會截斷並加省略號；沒有 undefined、NaN。<b>沒過一處：</b>數量欄清空時，總價還停在舊的數字。</td><td>通過，沒有出現 undefined、NaN。</td><td>數量不合法時以 0 計算，總價立刻更新，並顯示「數量要是 1 到 20 的整數」。</td></tr>
+    <tr><td>5</td><td>手機（寬 375 像素）</td><td>三個分頁整頁寬都是 375 像素，不用左右捲。<b>沒過兩處：</b>月曆的「‹ 本月 ›」按鈕只有 36 像素高；收入卡片的「NT$」被擠到另一行。</td><td>通過，沒有字疊在一起、按不到的按鈕或要左右滑的地方。</td><td>手機上的按鈕改成至少 44 像素高；卡片數字縮小字級、不換行。重測後所有按鈕都至少 44×44。</td></tr>
   </tbody>
 </table>
 
 <h2>5. User Test</h2>
 <ul>
-  <li><b>測試者：</b><span class="todo">【待填：職務，例如「同樣在接業配的創作者朋友」，不寫姓名】</span></li>
+  <li><b>測試者：</b>同樣在接業配的 KOL（不寫姓名）</li>
   <li><b>任務（只說這一句）：</b>「有一個保養品牌私訊問你 IG Reels 一支、授權一個月要多少錢，下週四要發，用這個工具回覆他並排進行程。」</li>
   <li><b>方式：</b>不教、不解釋，在旁邊看 5 分鐘並記錄。</li>
-  <li><b>在哪裡停下來：</b><span class="todo">【待填】</span></li>
-  <li><b>說了什麼：</b><span class="todo">【待填】</span></li>
-  <li><b>有沒有完成：</b><span class="todo">【待填】</span></li>
-  <li><b>改了一處：</b><span class="todo">【待填】</span></li>
+  <li><b>在哪裡停下來：</b>「我的設定」裡的互動率欄位。</li>
+  <li><b>說了什麼：</b>「互動率很難算。」</li>
+  <li><b>有沒有完成：</b>有，完成任務。</li>
+  <li><b>改了一處：</b>在互動率欄位旁加「幫我算」按鈕：填入最近 10 篇平均的按讚、留言、分享＋收藏數，工具用（三者相加 ÷ 粉絲數）算出互動率，按「套用這個互動率」就填進去。例：1,200＋150＋186＝1,536，÷ 48,000 粉絲＝3.2%。</li>
 </ul>
 
 <h2>使用者回饋後加的功能</h2>
@@ -109,6 +110,7 @@ td:first-child { text-align:center; }
 
 <h2>限制</h2>
 <ul>
+  <li>互動率小幫手統一用「按讚＋留言＋分享 ÷ 粉絲數」。各平台常用的算法不同（例如 YouTube 常看觀看數），這一版不分平台。</li>
   <li>報價公式是「粉絲數 × 每千粉單價 × 互動加權」，沒有考慮作品品質、題材難度和個人聲量，最後的價格還是要自己判斷。這是規格本身的簡化。</li>
   <li>資料只存在這台裝置的瀏覽器，不會自動同步。換裝置要手動「匯出備份」再「匯入」，清除瀏覽紀錄前也要先匯出。</li>
   <li>實拿試算只算最常見的「個人接案、品牌扣繳」情況；稿費、薪資或其他所得類別的算法不同，請以實際扣繳憑單為準。</li>
