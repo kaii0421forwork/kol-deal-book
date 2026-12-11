@@ -1,0 +1,1400 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>業配檔期報價本</title>
+<meta name="theme-color" content="#0a0714">
+<meta name="description" content="給 KOL 與創作者的業配報價試算、檔期月曆與競品撞期提醒。資料只存在你的瀏覽器。">
+<style>
+:root{
+  --bg:#0a0714; --ink:#f6f2ff; --muted:#aa9fcb; --dim:#7f7499;
+  --glass:rgba(255,255,255,.045); --glass-2:rgba(255,255,255,.085); --panel:#150f22;
+  --line:rgba(255,255,255,.10); --line-strong:rgba(255,255,255,.20);
+  --pink:#ff3d8b; --orange:#ff8a3d; --violet:#8b5cff; --cyan:#3de0ff;
+  --grad:linear-gradient(115deg,#ff3d8b 0%,#ff7a45 55%,#ffc53d 100%);
+  --grad-cool:linear-gradient(115deg,#a07bff 0%,#3de0ff 100%);
+  --accent:#ff4f93; --accent-ink:#1c0712; --accent-soft:rgba(255,61,139,.16);
+  --ok:#45f0a6; --ok-soft:rgba(69,240,166,.13); --warn:#ffb547; --warn-soft:rgba(255,181,71,.13); --bad:#ff6b7a; --bad-soft:rgba(255,107,122,.13);
+  --focus:#3de0ff; --radius:18px;
+  --shadow:0 12px 40px rgba(0,0,0,.40), inset 0 1px 0 rgba(255,255,255,.06);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;background:var(--bg)}
+body{
+  margin:0;color:var(--ink);min-height:100vh;
+  background:
+    radial-gradient(900px 620px at 8% -8%, rgba(255,61,139,.30), transparent 62%),
+    radial-gradient(820px 620px at 102% 2%, rgba(139,92,255,.32), transparent 60%),
+    radial-gradient(1000px 700px at 50% 115%, rgba(61,224,255,.13), transparent 60%),
+    var(--bg);
+  background-attachment:fixed;
+  font-family:"Segoe UI", system-ui, -apple-system, "Microsoft JhengHei", "PingFang TC", sans-serif;
+  font-size:16px;line-height:1.55;
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);
+  background-size:44px 44px;
+  -webkit-mask-image:radial-gradient(ellipse 80% 60% at 50% 0%,#000 25%,transparent 75%);
+  mask-image:radial-gradient(ellipse 80% 60% at 50% 0%,#000 25%,transparent 75%);
+}
+body > :not(dialog){position:relative;z-index:1}
+button,input,select,textarea{font:inherit;color:inherit}
+option{background:#1a1329;color:var(--ink)}
+:focus{outline:none}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:10px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+.grad-text{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* 標頭 */
+header.top{padding:28px 0 14px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.22em;color:var(--muted);text-transform:uppercase}
+.eyebrow i{width:8px;height:8px;border-radius:50%;background:var(--pink);box-shadow:0 0 10px var(--pink),0 0 20px var(--pink);animation:live 1.8s ease-in-out infinite}
+@keyframes live{50%{opacity:.35}}
+header.top h1{margin:6px 0 0;font-size:clamp(28px,4.4vw,44px);line-height:1.15;letter-spacing:.01em;font-weight:800}
+header.top h1 .logo{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 24px rgba(255,61,139,.35))}
+header.top h1 .tag{
+  display:inline-block;font-size:13px;font-weight:700;vertical-align:middle;margin-left:10px;padding:4px 12px;border-radius:999px;
+  color:var(--ink);border:1px solid transparent;
+  background:linear-gradient(var(--bg),var(--bg)) padding-box,var(--grad-cool) border-box;
+}
+header.top p{margin:8px 0 0;color:var(--muted);max-width:640px}
+#storageWarn{margin:12px 0 0;padding:10px 14px;border-radius:12px;background:var(--warn-soft);color:var(--warn);border:1px solid rgba(255,181,71,.35)}
+#storageWarn[hidden]{display:none}
+
+/* 分頁 */
+nav.tabs{position:sticky;top:0;z-index:20;padding:10px 0;background:rgba(10,7,20,.72);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.tablist{display:inline-flex;gap:4px;padding:4px;border-radius:999px;background:var(--glass);border:1px solid var(--line)}
+.tablist button{
+  flex:0 0 auto;min-height:44px;padding:0 20px;border-radius:999px;border:0;background:transparent;
+  cursor:pointer;font-weight:700;color:var(--muted);transition:color .2s,background .2s,box-shadow .2s
+}
+.tablist button:hover{color:var(--ink);background:var(--glass-2)}
+.tablist button[aria-selected="true"]{background:var(--grad);color:var(--accent-ink);box-shadow:0 6px 24px rgba(255,61,139,.40)}
+
+main{padding:22px 0 44px}
+[role="tabpanel"][hidden]{display:none}
+[role="tabpanel"]:not([hidden]){animation:rise .35s ease-out}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* 卡片 */
+.card{
+  background:var(--glass);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);
+  -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)
+}
+.card h2{margin:0 0 14px;font-size:18px;display:flex;align-items:center;gap:10px}
+.card h2::before{content:"";width:4px;height:18px;border-radius:4px;background:var(--grad);box-shadow:0 0 12px rgba(255,61,139,.6)}
+.card h3{margin:18px 0 8px;font-size:15px;color:var(--ink)}
+.grid-2{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:start}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:16px}
+.field label,.label{font-size:13px;font-weight:700;color:var(--muted);letter-spacing:.04em}
+.hint{font-size:13px;color:var(--dim)}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.row > .field{flex:1 1 180px}
+input[type="text"],input[type="number"],input[type="date"],select,textarea{
+  width:100%;min-height:46px;padding:8px 14px;border-radius:12px;border:1px solid var(--line-strong);
+  background:rgba(255,255,255,.05);transition:border-color .2s,box-shadow .2s,background .2s
+}
+input::placeholder,textarea::placeholder{color:var(--dim)}
+input:hover,select:hover,textarea:hover{border-color:rgba(255,255,255,.32)}
+input:focus,select:focus,textarea:focus{border-color:var(--pink);background:rgba(255,61,139,.06);box-shadow:0 0 0 4px rgba(255,61,139,.15)}
+textarea{min-height:76px;resize:vertical}
+input[aria-invalid="true"]{border-color:var(--bad);background:var(--bad-soft)}
+.err{font-size:13px;color:var(--bad)}
+.err:empty{display:none}
+
+/* 按鈕 */
+.btn{
+  min-height:46px;min-width:44px;padding:0 18px;border-radius:12px;border:1px solid var(--line-strong);
+  background:var(--glass);cursor:pointer;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  transition:transform .15s,border-color .2s,background .2s,box-shadow .2s
+}
+.btn:hover{border-color:rgba(255,255,255,.4);background:var(--glass-2);transform:translateY(-1px)}
+.btn:active{transform:translateY(0)}
+.btn.primary{background:var(--grad);border-color:transparent;color:var(--accent-ink);box-shadow:0 8px 28px rgba(255,61,139,.38)}
+.btn.primary:hover{box-shadow:0 10px 36px rgba(255,61,139,.55);background:var(--grad)}
+.btn.danger{color:var(--bad);border-color:rgba(255,107,122,.4)}
+.btn.danger:hover{background:var(--bad-soft)}
+.btn.small{min-height:38px;padding:0 12px;font-size:14px}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none}
+
+.seg{display:flex;flex-wrap:wrap;gap:4px;padding:4px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.03)}
+.seg button{flex:1 1 auto;min-height:42px;padding:0 12px;border:0;border-radius:10px;background:transparent;cursor:pointer;color:var(--muted);font-weight:700;transition:background .2s,color .2s,box-shadow .2s}
+.seg button:hover{color:var(--ink);background:var(--glass-2)}
+.seg button[aria-pressed="true"]{color:#fff;background:linear-gradient(115deg,rgba(255,61,139,.35),rgba(255,138,61,.25));box-shadow:inset 0 0 0 1px rgba(255,61,139,.7),0 0 18px rgba(255,61,139,.25)}
+
+.check{display:flex;align-items:flex-start;gap:12px;min-height:44px;padding:10px 12px;margin:0 0 8px;cursor:pointer;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.025);transition:border-color .2s,background .2s}
+.check:hover{border-color:var(--line-strong)}
+.check:has(input:checked){border-color:rgba(255,61,139,.6);background:var(--accent-soft)}
+.check input{width:22px;height:22px;margin:1px 0 0;accent-color:var(--pink);flex:none}
+.check small{display:block;color:var(--dim);font-size:13px}
+
+/* 報價項目 */
+.items{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.item{display:grid;grid-template-columns:minmax(0,1fr) 92px 46px;gap:8px;align-items:center}
+.item .del{min-height:46px;width:46px;border-radius:12px;border:1px solid var(--line-strong);background:var(--glass);cursor:pointer;font-size:18px;color:var(--muted);transition:color .2s,border-color .2s,background .2s}
+.item .del:hover{color:var(--bad);border-color:var(--bad);background:var(--bad-soft)}
+
+/* 報價結果 */
+.result{
+  position:sticky;top:84px;overflow:hidden;
+  border:1px solid transparent;
+  background:linear-gradient(160deg,rgba(29,19,46,.94),rgba(16,11,28,.94)) padding-box,linear-gradient(140deg,#ff3d8b,#ff8a3d 40%,#8b5cff 80%,#3de0ff) border-box;
+  box-shadow:0 0 0 1px rgba(255,61,139,.08),0 20px 60px rgba(255,61,139,.16),0 12px 40px rgba(0,0,0,.45)
+}
+.result::before{content:"";position:absolute;inset:-40% -20% auto auto;width:320px;height:320px;border-radius:50%;background:radial-gradient(circle,rgba(255,61,139,.28),transparent 65%);pointer-events:none}
+.result > *{position:relative}
+.price-label{font-size:12px;color:var(--muted);font-weight:800;letter-spacing:.18em}
+.price{
+  font-size:clamp(40px,6vw,58px);font-weight:900;letter-spacing:-.01em;font-variant-numeric:tabular-nums;line-height:1.1;margin:6px 0 4px;
+  background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 22px rgba(255,90,140,.45))
+}
+.floor{font-size:15px;color:var(--muted)}
+.floor b{color:var(--ink);font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.detail{margin:16px 0;font-size:14px}
+.detail th{font-size:12px;letter-spacing:.12em;color:var(--dim);font-weight:700}
+.detail th,.detail td{padding:9px 4px;border-bottom:1px dashed var(--line);text-align:left;vertical-align:top}
+.detail td:last-child,.detail th:last-child{text-align:right;white-space:nowrap}
+.detail tfoot td{font-weight:800;border-bottom:0;padding-top:12px;font-size:15px}
+.detail .calc{color:var(--dim);font-size:12.5px}
+.note{font-size:13px;color:var(--dim);margin:12px 0 0}
+.warnbox{padding:10px 12px;border-radius:12px;background:var(--warn-soft);color:var(--warn);border:1px solid rgba(255,181,71,.3);font-size:14px;margin:10px 0}
+.warnbox:empty{display:none}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+#copyStatus{font-size:14px;color:var(--ok);min-height:1.4em;margin-top:8px}
+
+/* 月曆 */
+.cal-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:16px}
+.cal-head h2{margin:0 8px 0 0;font-size:24px;font-weight:800;min-width:150px}
+.cal-head .spacer{flex:1}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.stat{position:relative;overflow:hidden;background:var(--glass);border:1px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:var(--shadow);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.stat::after{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--grad)}
+.stat:nth-child(2)::after{background:var(--grad-cool)}
+.stat:nth-child(3)::after{background:linear-gradient(90deg,rgba(255,255,255,.35),rgba(255,255,255,.1))}
+.stat .k{font-size:12px;color:var(--muted);font-weight:800;letter-spacing:.1em}
+.stat .v{font-size:26px;font-weight:900;font-variant-numeric:tabular-nums;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stat:nth-child(2) .v{background:var(--grad-cool);-webkit-background-clip:text;background-clip:text}
+.stat:nth-child(3) .v{background:none;color:var(--ink)}
+.stat .s{font-size:12px;color:var(--dim)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.dow{text-align:center;font-size:12px;color:var(--dim);font-weight:800;letter-spacing:.1em;padding:4px 0}
+.day{
+  min-height:100px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.03);padding:7px;text-align:left;
+  display:flex;flex-direction:column;gap:4px;cursor:pointer;overflow:hidden;min-width:0;transition:border-color .2s,background .2s,transform .15s
+}
+.day:hover{border-color:rgba(255,255,255,.35);background:var(--glass-2);transform:translateY(-1px)}
+.day.out{opacity:.35}
+.day.today{border-color:var(--pink);box-shadow:0 0 0 1px var(--pink),0 0 22px rgba(255,61,139,.35)}
+.day.today .dn{color:var(--pink)}
+.day .dn{font-size:13px;font-weight:800;color:var(--muted)}
+.chip{
+  display:block;font-size:12px;line-height:1.4;padding:3px 7px;border-radius:7px;color:var(--ink);
+  background:linear-gradient(90deg,color-mix(in srgb,var(--c) 30%,transparent),rgba(255,255,255,.04));
+  border-left:3px solid var(--c);box-shadow:-3px 0 12px -3px var(--c);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+}
+.chip.st-talk{border-left-style:dashed;opacity:.75}
+.chip.conflict{outline:1.5px solid var(--warn);outline-offset:-1.5px;animation:clash 1.6s ease-in-out infinite}
+@keyframes clash{50%{box-shadow:-3px 0 12px -3px var(--c),0 0 14px rgba(255,181,71,.6)}}
+.dots{display:none;gap:3px;flex-wrap:wrap}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted);margin:12px 0}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:12px;height:12px;border-radius:4px;background:var(--c);box-shadow:0 0 8px var(--c);display:inline-block}
+
+.list{margin-top:20px}
+.list h3{font-size:16px;margin:0 0 10px}
+.deal{
+  display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:12px 14px;
+  border:1px solid var(--line);border-left:4px solid var(--c);border-radius:14px;
+  background:linear-gradient(90deg,color-mix(in srgb,var(--c) 12%,transparent),rgba(255,255,255,.03) 45%);
+  margin-bottom:8px;cursor:pointer;text-align:left;width:100%;transition:transform .15s,border-color .2s,background .2s
+}
+.deal:hover{border-color:rgba(255,255,255,.3);border-left-color:var(--c);transform:translateX(3px)}
+.deal .d{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--muted)}
+.deal .b{min-width:0}
+.deal .b strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.deal .b span{font-size:13px;color:var(--dim);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.deal .m{text-align:right;font-variant-numeric:tabular-nums;font-weight:800;white-space:nowrap}
+.badge{display:inline-block;font-size:12px;font-weight:800;padding:2px 9px;border-radius:999px;margin-top:3px;border:1px solid transparent}
+.badge.talk{background:rgba(255,255,255,.07);color:var(--muted);border-color:var(--line)}
+.badge.confirmed{background:var(--accent-soft);color:#ff8ab8;border-color:rgba(255,61,139,.45)}
+.badge.published{background:rgba(139,92,255,.16);color:#c3abff;border-color:rgba(139,92,255,.5)}
+.badge.paid{background:var(--ok-soft);color:var(--ok);border-color:rgba(69,240,166,.45)}
+.badge.warn{background:var(--warn-soft);color:var(--warn);border-color:rgba(255,181,71,.5)}
+.empty{color:var(--dim);padding:12px 0}
+
+/* 設定 */
+.set-table{font-size:15px}
+.set-table th,.set-table td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:left}
+.set-table thead th{font-size:12px;color:var(--dim);letter-spacing:.1em}
+.set-table input{min-width:0}
+.set-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:4px 16px}
+
+dialog{
+  width:min(580px,calc(100vw - 24px));max-height:calc(100vh - 24px);padding:0;color:var(--ink);border-radius:20px;
+  border:1px solid transparent;
+  background:linear-gradient(170deg,#1d1430,#120c1e) padding-box,linear-gradient(140deg,rgba(255,61,139,.8),rgba(139,92,255,.6),rgba(61,224,255,.5)) border-box;
+  box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 60px rgba(255,61,139,.15)
+}
+dialog::backdrop{background:rgba(5,3,12,.7);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+dialog[open]{animation:pop .22s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+.dlg-body{padding:20px 20px 8px;overflow:auto}
+.dlg-body h2{margin:0 0 14px;font-size:20px}
+.dlg-foot{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;padding:14px 20px 20px;border-top:1px solid var(--line)}
+.dlg-foot .spacer{flex:1}
+.day-deals{margin-bottom:6px}
+
+footer{border-top:1px solid var(--line);padding:18px 0 32px;color:var(--dim);font-size:13px}
+footer p{margin:4px 0}
+
+/* 實拿試算 */
+.net{margin:12px 0 0;padding:12px 14px;border-radius:14px;background:rgba(61,224,255,.07);border:1px solid rgba(61,224,255,.28)}
+.net .nk{font-size:12px;font-weight:800;letter-spacing:.12em;color:#8fe9ff}
+.net .nv{font-size:24px;font-weight:900;font-variant-numeric:tabular-nums;background:var(--grad-cool);-webkit-background-clip:text;background-clip:text;color:transparent}
+.net .ns{font-size:12.5px;color:var(--dim);margin-top:2px}
+
+/* 提醒 */
+.tab-count{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;margin-left:6px;border-radius:999px;font-size:12px;font-weight:800;background:var(--warn);color:#1c1204;box-shadow:0 0 10px rgba(255,181,71,.6)}
+.tab-count[hidden]{display:none}
+.remind{margin-bottom:16px}
+.remind ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.remind li button{
+  width:100%;display:flex;align-items:center;gap:12px;text-align:left;cursor:pointer;min-height:48px;padding:10px 12px;border-radius:12px;
+  border:1px solid var(--line);background:rgba(255,255,255,.03);transition:border-color .2s,background .2s
+}
+.remind li button:hover{border-color:rgba(255,255,255,.3);background:var(--glass-2)}
+.remind .ri{flex:none;width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:15px}
+.remind .ri.soon{background:rgba(61,224,255,.14);color:var(--cyan)}
+.remind .ri.due{background:var(--warn-soft);color:var(--warn)}
+.remind .rt{min-width:0;flex:1}
+.remind .rt strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.remind .rt span{display:block;font-size:13px;color:var(--dim)}
+.remind .ra{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.remind .none{color:var(--dim);font-size:14px}
+#backupMsg{font-size:14px;min-height:1.4em;margin:8px 0 0}
+#qPayee button{white-space:normal;line-height:1.3;padding:6px 8px}
+
+@media (max-width:820px){
+  .grid-2{grid-template-columns:1fr}
+  .result{position:relative;top:auto}
+}
+@media (max-width:640px){
+  .wrap{padding:0 16px}
+  header.top{padding:20px 0 10px}
+  .tablist{display:flex;width:100%}
+  .tablist button{flex:1 1 0;padding:0 6px}
+  .stats{grid-template-columns:1fr 1fr 1fr;gap:6px}
+  .stat{padding:10px 8px}
+  .stat .v{font-size:14px;white-space:nowrap}
+  .stat .k{font-size:11px;letter-spacing:.02em}
+  .stat .s{display:none}
+  .btn.small{min-height:44px}
+  .seg{flex-wrap:nowrap;gap:2px}
+  .seg button{flex:1 1 0;min-width:0;padding:0 4px;font-size:15px}
+  .cal{gap:3px}
+  .day{min-height:54px;padding:4px;border-radius:9px;align-items:center}
+  .day .chip{display:none}
+  .day .dots{display:flex;justify-content:center}
+  .dow{font-size:11px;letter-spacing:0}
+  .card{padding:16px}
+  .deal{grid-template-columns:minmax(0,1fr) auto}
+  .deal .d{grid-column:1 / -1;font-size:13px}
+  .set-table thead{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none !important;animation:none !important}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="eyebrow"><i></i>Creator Deal Desk</div>
+    <h1><span class="logo">業配檔期報價本</span><span class="tag">KOL 小工具</span></h1>
+    <p>品牌來詢價時，一分鐘算出報價；談定了就排進月曆，同類品牌撞期會先提醒你。</p>
+    <p id="storageWarn" role="alert" hidden>這個瀏覽器不能存資料（可能是無痕模式），關掉分頁後你輸入的內容會不見。</p>
+  </header>
+</div>
+
+<nav class="tabs" aria-label="功能">
+  <div class="wrap">
+    <div class="tablist" role="tablist" aria-label="功能分頁">
+      <button type="button" role="tab" id="tab-quote" aria-controls="panel-quote" aria-selected="true">報價試算</button>
+      <button type="button" role="tab" id="tab-cal" aria-controls="panel-cal" aria-selected="false" tabindex="-1">檔期月曆<span class="tab-count" id="remindCount" hidden></span></button>
+      <button type="button" role="tab" id="tab-set" aria-controls="panel-set" aria-selected="false" tabindex="-1">我的設定</button>
+    </div>
+  </div>
+</nav>
+
+<main class="wrap">
+  <!-- ============ 報價試算 ============ -->
+  <section role="tabpanel" id="panel-quote" aria-labelledby="tab-quote">
+    <div class="grid-2">
+      <div class="card">
+        <h2>這次的合作內容</h2>
+        <div class="row">
+          <div class="field">
+            <label for="qBrand">品牌名稱</label>
+            <input type="text" id="qBrand" maxlength="40" placeholder="例如：雲朵香氛（虛構）" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="qCat">品牌類別</label>
+            <select id="qCat"></select>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="label" id="itemsLabel">內容項目</span>
+          <div class="items" id="qItems" aria-labelledby="itemsLabel"></div>
+          <div><button type="button" class="btn small" id="qAddItem">＋ 再加一個項目</button></div>
+          <div class="err" id="qItemsErr"></div>
+        </div>
+
+        <div class="field">
+          <span class="label" id="licLabel">授權品牌使用內容</span>
+          <div class="seg" role="group" aria-labelledby="licLabel" id="qLicense">
+            <button type="button" data-days="0" aria-pressed="true">不授權</button>
+            <button type="button" data-days="30" aria-pressed="false">30 天</button>
+            <button type="button" data-days="90" aria-pressed="false">90 天</button>
+            <button type="button" data-days="180" aria-pressed="false">180 天</button>
+            <button type="button" data-days="365" aria-pressed="false">1 年</button>
+          </div>
+          <span class="hint">品牌拿你的影片或照片去下廣告、放官網，就算授權。</span>
+        </div>
+
+        <label class="check"><input type="checkbox" id="qExclusive"><span>獨家（排他）<small>發布前後一段時間不接同類別品牌</small></span></label>
+        <label class="check"><input type="checkbox" id="qRush"><span>急件<small>7 天內就要上線</small></span></label>
+
+        <div class="field" style="margin-top:10px">
+          <span class="label" id="payeeLabel">收款方式</span>
+          <div class="seg" role="group" aria-labelledby="payeeLabel" id="qPayee">
+            <button type="button" data-payee="person" aria-pressed="true">個人收款</button>
+            <button type="button" data-payee="invoice" aria-pressed="false">開發票</button>
+          </div>
+          <span class="hint">個人收款：品牌付款時會先扣所得稅和二代健保。開發票：你有公司或行號，要另外加營業稅。</span>
+        </div>
+
+        <div class="field" style="margin-top:6px">
+          <label for="qDate">預計發布日（選填，加入檔期時會用到）</label>
+          <input type="date" id="qDate">
+        </div>
+      </div>
+
+      <div class="card result">
+        <p class="sr-only" id="qLive" aria-live="polite"></p>
+        <div class="price-label">建議報價（未稅）</div>
+        <div class="price" id="qTotal">NT$ 0</div>
+        <div class="floor">可接受底價：<b id="qFloor">NT$ 0</b></div>
+        <div class="net">
+          <div class="nk" id="qNetLabel">預估實拿</div>
+          <div class="nv" id="qNet">NT$ 0</div>
+          <div class="ns" id="qNetNote"></div>
+        </div>
+        <div class="warnbox" id="qWarn"></div>
+        <table class="detail">
+          <caption class="sr-only">報價明細</caption>
+          <thead><tr><th scope="col">項目</th><th scope="col">金額</th></tr></thead>
+          <tbody id="qDetail"></tbody>
+          <tfoot><tr><td>合計（取到百元）</td><td id="qSum">NT$ 0</td></tr></tfoot>
+        </table>
+        <div class="actions">
+          <button type="button" class="btn primary" id="qCopy">複製報價訊息</button>
+          <button type="button" class="btn" id="qToCal">加入檔期（洽談中）</button>
+        </div>
+        <div id="copyStatus" role="status"></div>
+        <p class="note">價格依「我的設定」裡的粉絲數與每千粉單價計算。預設數字是示範值，不是市場行情，請改成你自己的。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 檔期月曆 ============ -->
+  <section role="tabpanel" id="panel-cal" aria-labelledby="tab-cal" hidden>
+    <div class="cal-head">
+      <h2 id="calTitle" aria-live="polite"></h2>
+      <button type="button" class="btn small" id="calPrev" aria-label="上個月">‹</button>
+      <button type="button" class="btn small" id="calToday">本月</button>
+      <button type="button" class="btn small" id="calNext" aria-label="下個月">›</button>
+      <span class="spacer"></span>
+      <button type="button" class="btn primary" id="calAdd">＋ 新增檔期</button>
+    </div>
+    <div class="stats" aria-live="polite">
+      <div class="stat"><div class="k">本月已確認</div><div class="v" id="stConfirmed">NT$ 0</div><div class="s">已確認＋已發布＋已收款</div></div>
+      <div class="stat"><div class="k">還沒收款</div><div class="v" id="stUnpaid">NT$ 0</div><div class="s">已確認＋已發布</div></div>
+      <div class="stat"><div class="k">洽談中</div><div class="v" id="stTalk">NT$ 0</div><div class="s">還沒談定</div></div>
+    </div>
+    <div class="card remind" id="remind">
+      <h2>要注意的事</h2>
+      <ul id="remindList"></ul>
+    </div>
+    <div class="cal" id="calGrid" role="grid" aria-labelledby="calTitle"></div>
+    <div class="legend" id="calLegend"></div>
+    <div class="list">
+      <h3 id="listTitle">本月檔期</h3>
+      <div id="calList"></div>
+    </div>
+  </section>
+
+  <!-- ============ 我的設定 ============ -->
+  <section role="tabpanel" id="panel-set" aria-labelledby="tab-set" hidden>
+    <div class="card">
+      <h2>我的帳號</h2>
+      <p class="hint" style="margin-top:-6px">填你各平台現在的粉絲數和平均互動率（按讚＋留言＋分享 ÷ 粉絲數）。沒經營的平台填 0。</p>
+      <table class="set-table">
+        <thead><tr><th scope="col">平台</th><th scope="col">粉絲／訂閱數</th><th scope="col">平均互動率（%）</th></tr></thead>
+        <tbody id="setAccounts"></tbody>
+      </table>
+      <div class="err" id="setAccErr"></div>
+
+      <h3>每千粉單價（新台幣）</h3>
+      <p class="hint" style="margin-top:-4px">一則內容的價格＝粉絲數 ÷ 1,000 × 這裡的單價 × 互動率加權。預設是示範值，請依你的行情調整。</p>
+      <table class="set-table">
+        <thead><tr><th scope="col">內容形式</th><th scope="col">每千粉單價</th></tr></thead>
+        <tbody id="setRates"></tbody>
+      </table>
+
+      <h3>加價與其他規則</h3>
+      <div class="set-grid" id="setRules"></div>
+      <div class="err" id="setRuleErr"></div>
+      <p class="note" id="setSaved" role="status"></p>
+    </div>
+    <div class="card" style="margin-top:18px">
+      <h2>資料</h2>
+      <p class="hint">所有資料只存在這台裝置的這個瀏覽器，不會上傳到任何地方。換電腦或清除瀏覽紀錄，資料就不會跟著走。</p>
+      <p class="hint">要換手機或電腦用：先在舊裝置按「匯出備份」存成檔案，再到新裝置按「匯入備份」選那個檔案。</p>
+      <div class="actions">
+        <button type="button" class="btn primary" id="exportBtn">匯出備份</button>
+        <button type="button" class="btn" id="importBtn">匯入備份</button>
+        <input type="file" id="importFile" accept="application/json,.json" hidden>
+        <button type="button" class="btn danger" id="resetDemo">清空並重新載入示範資料</button>
+      </div>
+      <p id="backupMsg" role="status"></p>
+    </div>
+  </section>
+</main>
+
+<div class="wrap">
+  <footer>
+    <p>示範用的品牌、金額與檔期都是虛構的。報價公式是可調整的試算，不代表市場行情；最後報多少，請依你的經驗判斷。</p>
+    <p>資料只存在你的瀏覽器（localStorage），不會上傳。</p>
+  </footer>
+</div>
+
+<!-- 檔期表單 -->
+<dialog id="dealDlg" aria-labelledby="dealTitle">
+  <form id="dealForm" method="dialog" novalidate>
+    <div class="dlg-body">
+      <h2 id="dealTitle">新增檔期</h2>
+      <div class="day-deals" id="dayDeals"></div>
+      <div class="row">
+        <div class="field">
+          <label for="dBrand">品牌名稱</label>
+          <input type="text" id="dBrand" maxlength="40" required autocomplete="off">
+          <div class="err" id="dBrandErr"></div>
+        </div>
+        <div class="field">
+          <label for="dCat">品牌類別</label>
+          <select id="dCat"></select>
+        </div>
+      </div>
+      <div class="row">
+        <div class="field">
+          <label for="dDate">發布日</label>
+          <input type="date" id="dDate" required>
+          <div class="err" id="dDateErr"></div>
+        </div>
+        <div class="field">
+          <label for="dAmount">金額（未稅，新台幣）</label>
+          <input type="text" id="dAmount" inputmode="numeric" autocomplete="off">
+          <div class="err" id="dAmountErr"></div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="field">
+          <label for="dStatus">狀態</label>
+          <select id="dStatus"></select>
+        </div>
+        <div class="field">
+          <label for="dExcl">排他天數（前後各幾天）</label>
+          <input type="text" id="dExcl" inputmode="numeric" autocomplete="off">
+          <div class="err" id="dExclErr"></div>
+        </div>
+      </div>
+      <div class="field">
+        <label for="dNote">內容與備註</label>
+        <textarea id="dNote" maxlength="300" placeholder="例如：IG Reels ×1、授權 30 天"></textarea>
+      </div>
+      <div class="warnbox" id="dConflict" role="alert"></div>
+    </div>
+    <div class="dlg-foot">
+      <button type="button" class="btn danger" id="dDelete">刪除</button>
+      <span class="spacer"></span>
+      <button type="button" class="btn" id="dCancel">取消</button>
+      <button type="submit" class="btn primary" id="dSave">儲存</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+(() => {
+'use strict';
+
+/* ================= 常數 ================= */
+const STORE_KEY = 'kol-deal-book.v1';
+const PLATFORMS = [
+  { id: 'ig', label: 'Instagram' },
+  { id: 'yt', label: 'YouTube' },
+  { id: 'tt', label: 'TikTok' },
+  { id: 'th', label: 'Threads' },
+  { id: 'fb', label: 'Facebook' },
+];
+const FORMATS = [
+  { id: 'ig_post',   platform: 'ig', label: 'IG 貼文' },
+  { id: 'ig_reels',  platform: 'ig', label: 'IG Reels' },
+  { id: 'ig_story',  platform: 'ig', label: 'IG 限時動態（一組 3 則）' },
+  { id: 'yt_video',  platform: 'yt', label: 'YouTube 影片（置入）' },
+  { id: 'yt_shorts', platform: 'yt', label: 'YouTube Shorts' },
+  { id: 'tt_video',  platform: 'tt', label: 'TikTok 短影音' },
+  { id: 'th_post',   platform: 'th', label: 'Threads 貼文' },
+  { id: 'fb_post',   platform: 'fb', label: 'Facebook 貼文' },
+];
+const CATEGORIES = [
+  { id: '保養品', c: '#ff5c8a' }, { id: '彩妝', c: '#ff5ad9' }, { id: '美食飲料', c: '#ffa53d' },
+  { id: '3C 家電', c: '#3db4ff' }, { id: '旅遊住宿', c: '#3de0c4' }, { id: '服飾配件', c: '#a77bff' },
+  { id: '保健食品', c: '#7ee35a' }, { id: '金融保險', c: '#9aa7c7' }, { id: '遊戲娛樂', c: '#ffd23d' },
+  { id: '動漫', c: '#c8f560' }, { id: '運動', c: '#5ce1ff' },
+  { id: '活動／展覽', c: '#ff9f7a' }, { id: '生活用品', c: '#e6cf8a' },
+  { id: '其他', c: '#b9a9a0' },
+];
+const STATUSES = [
+  { id: 'talk', label: '洽談中' }, { id: 'confirmed', label: '已確認' },
+  { id: 'published', label: '已發布' }, { id: 'paid', label: '已收款' },
+];
+const LICENSE_LABEL = { 0: '不授權', 30: '30 天', 90: '90 天', 180: '180 天', 365: '1 年' };
+const WEEK = '日一二三四五六';
+
+/* ================= 小工具 ================= */
+const $ = (s) => document.querySelector(s);
+const NF = new Intl.NumberFormat('zh-TW');
+const money = (n) => `NT$ ${NF.format(Math.round(n))}`;
+const r100 = (n) => Math.round(n / 100) * 100;
+const pad = (n) => String(n).padStart(2, '0');
+const toISO = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const fromISO = (s) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const validISO = (s) => /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(fromISO(s));
+const dayDiff = (a, b) => Math.round((fromISO(a) - fromISO(b)) / 86400000);
+const fmtMD = (s) => { const d = fromISO(s); return `${d.getMonth() + 1}/${d.getDate()}（${WEEK[d.getDay()]}）`; };
+const uid = () => Math.random().toString(36).slice(2, 10);
+const catColor = (id) => (CATEGORIES.find((c) => c.id === id) || CATEGORIES[CATEGORIES.length - 1]).c;
+const statusLabel = (id) => (STATUSES.find((s) => s.id === id) || STATUSES[0]).label;
+const fmtLabel = (id) => (FORMATS.find((f) => f.id === id) || { label: '（未知項目）' }).label;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+// 把使用者輸入的數字字串轉成數字；允許逗號、全形數字與空白
+function parseNum(raw) {
+  if (raw === null || raw === undefined) return NaN;
+  let s = String(raw).trim().replace(/[０-９．]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).replace(/[,\s，]/g, '');
+  if (s === '') return NaN;
+  if (!/^-?\d+(\.\d+)?$/.test(s)) return NaN;
+  return Number(s);
+}
+
+/* ================= 示範資料 ================= */
+function demoData() {
+  const now = new Date();
+  const y = now.getFullYear(), m = now.getMonth();
+  const day = (d) => toISO(new Date(y, m, d));
+  return {
+    account: {
+      ig: { followers: 48000, er: 3.2 }, yt: { followers: 12000, er: 4.5 }, tt: { followers: 30000, er: 5.0 },
+      th: { followers: 9500, er: 2.5 }, fb: { followers: 6000, er: 1.2 },
+    },
+    rates: { ig_post: 250, ig_reels: 400, ig_story: 100, yt_video: 900, yt_shorts: 300, tt_video: 250, th_post: 120, fb_post: 150 },
+    rules: { baseEr: 3, licensePer30: 20, exclusive: 25, rush: 20, floorPct: 10, exclDays: 14, payDays: 30, withhold: 10, nhi: 2.11, taxThreshold: 20000, vat: 5 },
+    deals: [
+      { id: uid(), brand: '山嵐咖啡（虛構）', category: '美食飲料', date: day(5), amount: 18000, status: 'paid', exclDays: 0, note: 'IG Reels ×1' },
+      { id: uid(), brand: '極光耳機（虛構）', category: '3C 家電', date: day(12), amount: 32000, status: 'published', exclDays: 14, note: 'YouTube 影片 ×1、授權 30 天' },
+      { id: uid(), brand: '露光保養（虛構）', category: '保養品', date: day(18), amount: 22000, status: 'confirmed', exclDays: 14, note: 'IG 貼文 ×1＋限時動態一組，獨家' },
+      { id: uid(), brand: '小島旅宿（虛構）', category: '旅遊住宿', date: day(24), amount: 15000, status: 'talk', exclDays: 0, note: 'IG Reels ×1，還在談日期' },
+      { id: uid(), brand: '星河手遊（虛構）', category: '遊戲娛樂', date: toISO(new Date(y, m - 1, 3)), amount: 20000, status: 'published', exclDays: 0, note: 'TikTok 短影音 ×2' },
+    ],
+    quote: { brand: '', category: '保養品', items: [{ fmt: 'ig_reels', qty: 1 }], license: 30, exclusive: false, rush: false, date: '', payee: 'person' },
+  };
+}
+
+/* ================= 儲存 ================= */
+let storageOK = true;
+try { localStorage.setItem('__t', '1'); localStorage.removeItem('__t'); } catch (e) { storageOK = false; }
+if (!storageOK) $('#storageWarn').hidden = false;
+
+function sanitize(d) {
+  const base = demoData();
+  if (!d || typeof d !== 'object') return base;
+  const out = base;
+  if (d.account && typeof d.account === 'object') {
+    for (const p of PLATFORMS) {
+      const a = d.account[p.id];
+      if (a) out.account[p.id] = { followers: Number.isFinite(a.followers) ? a.followers : 0, er: Number.isFinite(a.er) ? a.er : 0 };
+    }
+  }
+  if (d.rates && typeof d.rates === 'object') for (const f of FORMATS) if (Number.isFinite(d.rates[f.id])) out.rates[f.id] = d.rates[f.id];
+  if (d.rules && typeof d.rules === 'object') for (const k of Object.keys(out.rules)) if (Number.isFinite(d.rules[k])) out.rules[k] = d.rules[k];
+  if (Array.isArray(d.deals)) {
+    out.deals = d.deals.filter((x) => x && typeof x.brand === 'string' && validISO(String(x.date))).map((x) => ({
+      id: String(x.id || uid()), brand: x.brand.slice(0, 40), category: CATEGORIES.some((c) => c.id === x.category) ? x.category : '其他',
+      date: x.date, amount: Number.isFinite(x.amount) ? x.amount : 0, status: STATUSES.some((s) => s.id === x.status) ? x.status : 'talk',
+      exclDays: Number.isFinite(x.exclDays) ? x.exclDays : 0, note: typeof x.note === 'string' ? x.note.slice(0, 300) : '',
+    }));
+  }
+  if (d.quote && typeof d.quote === 'object') {
+    const q = d.quote;
+    out.quote = {
+      brand: typeof q.brand === 'string' ? q.brand.slice(0, 40) : '',
+      category: CATEGORIES.some((c) => c.id === q.category) ? q.category : '保養品',
+      items: Array.isArray(q.items) ? q.items.filter((i) => i && FORMATS.some((f) => f.id === i.fmt)).map((i) => ({ fmt: i.fmt, qty: Number.isFinite(i.qty) ? i.qty : 1 })) : [],
+      license: [0, 30, 90, 180, 365].includes(q.license) ? q.license : 0,
+      exclusive: !!q.exclusive, rush: !!q.rush, date: validISO(String(q.date || '')) ? q.date : '',
+      payee: q.payee === 'invoice' ? 'invoice' : 'person',
+    };
+  }
+  return out;
+}
+function load() {
+  if (!storageOK) return demoData();
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (!raw) return demoData();
+    return sanitize(JSON.parse(raw));
+  } catch (e) {
+    return demoData();
+  }
+}
+function save() {
+  if (!storageOK) return;
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(data)); }
+  catch (e) { storageOK = false; $('#storageWarn').hidden = false; }
+}
+let data = load();
+
+/* ================= 分頁 ================= */
+const tabs = [...document.querySelectorAll('[role="tab"]')];
+function selectTab(tab, focus) {
+  for (const t of tabs) {
+    const on = t === tab;
+    t.setAttribute('aria-selected', String(on));
+    t.tabIndex = on ? 0 : -1;
+    document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+  }
+  if (focus) tab.focus();
+  if (tab.id === 'tab-cal') renderCal();
+  if (tab.id === 'tab-quote') renderQuote();
+  try { sessionStorage.setItem('kol-tab', tab.id); } catch (e) { /* 不影響功能 */ }
+}
+tabs.forEach((t, i) => {
+  t.addEventListener('click', () => selectTab(t));
+  t.addEventListener('keydown', (e) => {
+    let j = -1;
+    if (e.key === 'ArrowRight') j = (i + 1) % tabs.length;
+    else if (e.key === 'ArrowLeft') j = (i - 1 + tabs.length) % tabs.length;
+    else if (e.key === 'Home') j = 0;
+    else if (e.key === 'End') j = tabs.length - 1;
+    if (j >= 0) { e.preventDefault(); selectTab(tabs[j], true); }
+  });
+});
+
+/* ================= 報價計算 ================= */
+function calcQuote(q) {
+  const rules = data.rules;
+  const lines = [];
+  const warns = [];
+  let content = 0;
+  for (const it of q.items) {
+    const f = FORMATS.find((x) => x.id === it.fmt);
+    if (!f) continue;
+    const acc = data.account[f.platform];
+    const pl = PLATFORMS.find((p) => p.id === f.platform).label;
+    const qty = Number.isFinite(it.qty) && it.qty >= 1 ? Math.floor(it.qty) : 0;
+    if (!acc.followers) { warns.push(`還沒填 ${pl} 的粉絲數，「${f.label}」先算 0 元。請到「我的設定」填寫。`); }
+    const factor = rules.baseEr > 0 && acc.er > 0 ? clamp(acc.er / rules.baseEr, 0.7, 1.5) : 1;
+    const unit = (acc.followers / 1000) * data.rates[f.id] * factor;
+    const amt = unit * qty;
+    content += amt;
+    lines.push({
+      label: `${f.label} ×${qty}`,
+      calc: `${NF.format(acc.followers)} 粉絲 ÷ 1,000 × ${money(data.rates[f.id])} × 互動加權 ${factor.toFixed(2)}`,
+      amount: amt,
+    });
+  }
+  const months = q.license / 30;
+  if (q.license > 0) {
+    const a = content * (rules.licensePer30 / 100) * months;
+    lines.push({ label: `授權 ${LICENSE_LABEL[q.license]}`, calc: `內容費 × ${rules.licensePer30}% × ${months.toFixed(months % 1 ? 1 : 0)} 個 30 天`, amount: a });
+  }
+  if (q.exclusive) lines.push({ label: '獨家（排他）', calc: `內容費 × ${rules.exclusive}%`, amount: content * (rules.exclusive / 100) });
+  if (q.rush) lines.push({ label: '急件', calc: `內容費 × ${rules.rush}%`, amount: content * (rules.rush / 100) });
+  const sum = lines.reduce((s, l) => s + l.amount, 0);
+  const total = r100(sum);
+  const floor = r100(total * (1 - rules.floorPct / 100));
+  return { lines, total, floor, warns };
+}
+
+/* ================= 報價畫面 ================= */
+const qEl = {
+  brand: $('#qBrand'), cat: $('#qCat'), items: $('#qItems'), addItem: $('#qAddItem'), itemsErr: $('#qItemsErr'),
+  license: $('#qLicense'), excl: $('#qExclusive'), rush: $('#qRush'), date: $('#qDate'),
+  total: $('#qTotal'), floor: $('#qFloor'), warn: $('#qWarn'), detail: $('#qDetail'), sum: $('#qSum'),
+  copy: $('#qCopy'), toCal: $('#qToCal'), copyStatus: $('#copyStatus'),
+};
+function fillCatSelect(sel) {
+  sel.innerHTML = '';
+  for (const c of CATEGORIES) { const o = document.createElement('option'); o.value = c.id; o.textContent = c.id; sel.appendChild(o); }
+}
+fillCatSelect(qEl.cat);
+
+function renderItems() {
+  const q = data.quote;
+  qEl.items.innerHTML = '';
+  q.items.forEach((it, i) => {
+    const row = document.createElement('div');
+    row.className = 'item';
+    const sel = document.createElement('select');
+    sel.setAttribute('aria-label', `第 ${i + 1} 個項目的內容形式`);
+    for (const f of FORMATS) { const o = document.createElement('option'); o.value = f.id; o.textContent = f.label; sel.appendChild(o); }
+    sel.value = it.fmt;
+    sel.addEventListener('change', () => { it.fmt = sel.value; save(); renderResult(); });
+    const qty = document.createElement('input');
+    qty.type = 'number'; qty.min = '1'; qty.max = '20'; qty.step = '1'; qty.inputMode = 'numeric';
+    qty.value = String(it.qty);
+    qty.setAttribute('aria-label', `第 ${i + 1} 個項目的數量`);
+    qty.addEventListener('input', () => {
+      const n = parseNum(qty.value);
+      const ok = Number.isInteger(n) && n >= 1 && n <= 20;
+      qty.setAttribute('aria-invalid', String(!ok));
+      it.qty = ok ? n : 0;
+      qEl.itemsErr.textContent = ok ? '' : '數量要是 1 到 20 的整數。';
+      save(); renderResult();
+    });
+    const del = document.createElement('button');
+    del.type = 'button'; del.className = 'del'; del.textContent = '×';
+    del.setAttribute('aria-label', `移除第 ${i + 1} 個項目`);
+    del.addEventListener('click', () => {
+      q.items.splice(i, 1); save(); renderItems(); renderResult();
+      const next = qEl.items.querySelector('.del') || qEl.addItem;
+      next.focus();
+    });
+    row.append(sel, qty, del);
+    qEl.items.appendChild(row);
+  });
+  qEl.addItem.disabled = q.items.length >= 8;
+}
+
+let shownTotal = 0, totalRaf = 0, liveTimer = 0;
+const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function animateTotal(to) {
+  cancelAnimationFrame(totalRaf);
+  const from = shownTotal;
+  if (reduceMotion() || from === to || document.hidden) { shownTotal = to; qEl.total.textContent = money(to); return; }
+  const t0 = performance.now(), dur = 450;
+  const step = (t) => {
+    const p = Math.min(1, (t - t0) / dur);
+    shownTotal = p < 1 ? from + (to - from) * (1 - Math.pow(1 - p, 3)) : to;
+    qEl.total.textContent = money(shownTotal);
+    if (p < 1) totalRaf = requestAnimationFrame(step);
+  };
+  totalRaf = requestAnimationFrame(step);
+}
+function renderResult() {
+  const q = data.quote;
+  const res = calcQuote(q);
+  const warns = [...new Set(res.warns)];
+  if (!q.items.length) warns.unshift('還沒有任何內容項目，請按「再加一個項目」。');
+  qEl.warn.textContent = warns.join(' ');
+  animateTotal(res.total);
+  qEl.floor.textContent = money(res.floor);
+  const net = netOf(res.total, q.payee);
+  $('#qNetLabel').textContent = net.label;
+  $('#qNet').textContent = money(net.value);
+  $('#qNetNote').textContent = net.note;
+  clearTimeout(liveTimer);
+  liveTimer = setTimeout(() => { $('#qLive').textContent = `建議報價 ${money(res.total)}，可接受底價 ${money(res.floor)}`; }, 600);
+  qEl.detail.innerHTML = '';
+  for (const l of res.lines) {
+    const tr = document.createElement('tr');
+    const td1 = document.createElement('td');
+    const b = document.createElement('div'); b.textContent = l.label;
+    const c = document.createElement('div'); c.className = 'calc'; c.textContent = l.calc;
+    td1.append(b, c);
+    const td2 = document.createElement('td'); td2.textContent = money(l.amount);
+    tr.append(td1, td2);
+    qEl.detail.appendChild(tr);
+  }
+  qEl.sum.textContent = money(res.total);
+  qEl.copy.disabled = res.total <= 0;
+  qEl.toCal.disabled = res.total <= 0;
+  return res;
+}
+
+function renderQuote() {
+  const q = data.quote;
+  qEl.brand.value = q.brand;
+  qEl.cat.value = q.category;
+  qEl.excl.checked = q.exclusive;
+  qEl.rush.checked = q.rush;
+  qEl.date.value = q.date;
+  for (const b of qEl.license.querySelectorAll('button')) b.setAttribute('aria-pressed', String(+b.dataset.days === q.license));
+  for (const b of document.querySelectorAll('#qPayee button')) b.setAttribute('aria-pressed', String(b.dataset.payee === q.payee));
+  renderItems();
+  renderResult();
+}
+
+qEl.brand.addEventListener('input', () => { data.quote.brand = qEl.brand.value.slice(0, 40); save(); });
+qEl.cat.addEventListener('change', () => { data.quote.category = qEl.cat.value; save(); });
+qEl.excl.addEventListener('change', () => { data.quote.exclusive = qEl.excl.checked; save(); renderResult(); });
+qEl.rush.addEventListener('change', () => { data.quote.rush = qEl.rush.checked; save(); renderResult(); });
+qEl.date.addEventListener('change', () => { data.quote.date = validISO(qEl.date.value) ? qEl.date.value : ''; save(); });
+qEl.license.addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-days]');
+  if (!b) return;
+  data.quote.license = +b.dataset.days;
+  for (const x of qEl.license.querySelectorAll('button')) x.setAttribute('aria-pressed', String(x === b));
+  save(); renderResult();
+});
+$('#qPayee').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-payee]');
+  if (!b) return;
+  data.quote.payee = b.dataset.payee;
+  for (const x of document.querySelectorAll('#qPayee button')) x.setAttribute('aria-pressed', String(x === b));
+  save(); renderResult();
+});
+qEl.addItem.addEventListener('click', () => {
+  if (data.quote.items.length >= 8) return;
+  data.quote.items.push({ fmt: 'ig_post', qty: 1 });
+  save(); renderItems(); renderResult();
+  const sels = qEl.items.querySelectorAll('select');
+  sels[sels.length - 1].focus();
+});
+
+function netOf(total, payee) {
+  const r = data.rules;
+  if (payee === 'invoice') {
+    const tax = Math.round(total * r.vat / 100);
+    return { label: '含稅金額（開給品牌的發票）', value: total + tax, note: `報價 ${money(total)} ＋ 營業稅 ${r.vat}%（${money(tax)}）` };
+  }
+  const wh = total > r.taxThreshold ? Math.round(total * r.withhold / 100) : 0;
+  const nhi = total >= r.taxThreshold ? Math.round(total * r.nhi / 100) : 0;
+  const parts = [];
+  parts.push(wh ? `扣繳 ${r.withhold}% −${money(wh)}` : `單次不超過 ${money(r.taxThreshold)}，免扣繳`);
+  parts.push(nhi ? `二代健保 ${r.nhi}% −${money(nhi)}` : '免扣二代健保');
+  return { label: '預估實拿（個人收款）', value: total - wh - nhi, note: parts.join('、') + '。實際依合約與國稅局、健保署規定。' };
+}
+
+function quoteMessage() {
+  const q = data.quote;
+  const res = calcQuote(q);
+  const brand = q.brand.trim();
+  const items = q.items.map((it) => `・${fmtLabel(it.fmt)} ×${it.qty}`).join('\n');
+  const extra = [];
+  extra.push(`・內容授權：${LICENSE_LABEL[q.license]}`);
+  if (q.exclusive) extra.push(`・獨家：發布前後 ${data.rules.exclDays} 天不接同類別品牌`);
+  if (q.rush) extra.push('・急件：7 天內上線');
+  if (q.date) extra.push(`・預計發布：${fmtMD(q.date)}`);
+  return `${brand ? brand + ' ' : ''}您好，謝謝邀約！以下是這次合作的報價：\n${items}\n${extra.join('\n')}\n報價：${money(res.total)}（未稅）${q.payee === 'invoice' ? `，含稅 ${money(netOf(res.total, 'invoice').value)}` : ''}\n\n內容方向與檔期都可以再討論，期待合作！`;
+}
+
+async function copyText(text) {
+  try {
+    if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(text); return true; }
+  } catch (e) { /* 改用備援方式 */ }
+  const ta = document.createElement('textarea');
+  ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+  ta.remove();
+  return ok;
+}
+qEl.copy.addEventListener('click', async () => {
+  const ok = await copyText(quoteMessage());
+  qEl.copyStatus.style.color = ok ? 'var(--ok)' : 'var(--bad)';
+  qEl.copyStatus.textContent = ok ? '已複製，可以直接貼到 LINE 或 Email。' : '這個瀏覽器不允許自動複製，請改用電腦版瀏覽器再試一次。';
+  clearTimeout(qEl.copy._t);
+  qEl.copy._t = setTimeout(() => { qEl.copyStatus.textContent = ''; }, 4000);
+});
+qEl.toCal.addEventListener('click', () => {
+  const q = data.quote;
+  const res = calcQuote(q);
+  const summary = q.items.map((it) => `${fmtLabel(it.fmt)} ×${it.qty}`).join('、') + (q.license ? `、授權 ${LICENSE_LABEL[q.license]}` : '') + (q.exclusive ? '、獨家' : '');
+  selectTab($('#tab-cal'));
+  openDeal(null, {
+    brand: q.brand.trim(), category: q.category, date: q.date || toISO(new Date()),
+    amount: res.total, status: 'talk', exclDays: q.exclusive ? data.rules.exclDays : 0, note: summary,
+  });
+});
+
+/* ================= 月曆 ================= */
+let view = (() => { const n = new Date(); return { y: n.getFullYear(), m: n.getMonth() }; })();
+const cEl = {
+  title: $('#calTitle'), grid: $('#calGrid'), list: $('#calList'), listTitle: $('#listTitle'), legend: $('#calLegend'),
+  stC: $('#stConfirmed'), stU: $('#stUnpaid'), stT: $('#stTalk'),
+};
+function conflictsOf(deal, deals = data.deals) {
+  if (!deal.category || deal.category === '其他' || !validISO(deal.date)) return [];
+  return deals.filter((d) => d.id !== deal.id && d.category === deal.category &&
+    Math.abs(dayDiff(d.date, deal.date)) <= Math.max(d.exclDays || 0, deal.exclDays || 0));
+}
+function renderLegend() {
+  const used = new Set(data.deals.map((d) => d.category));
+  cEl.legend.innerHTML = '';
+  for (const c of CATEGORIES) {
+    if (!used.has(c.id)) continue;
+    const s = document.createElement('span');
+    s.style.setProperty('--c', c.c);
+    const i = document.createElement('i');
+    s.append(i, document.createTextNode(c.id));
+    cEl.legend.appendChild(s);
+  }
+  if (cEl.legend.childElementCount) {
+    const s = document.createElement('span');
+    s.textContent = '虛線＝洽談中；橘框＝同類別撞期';
+    cEl.legend.appendChild(s);
+  }
+}
+function reminders() {
+  const today = toISO(new Date());
+  const out = [];
+  for (const d of data.deals) {
+    const diff = dayDiff(d.date, today);
+    if (diff >= 0 && diff <= 7 && (d.status === 'talk' || d.status === 'confirmed')) {
+      out.push({ kind: 'soon', deal: d, sort: diff, title: `${d.brand}`, sub: `${diff === 0 ? '今天' : diff + ' 天後'}發布（${fmtMD(d.date)}，${statusLabel(d.status)}）${d.status === 'talk' ? '，還沒談定' : ''}` });
+    }
+    if (d.status === 'published' && -diff >= data.rules.payDays) {
+      out.push({ kind: 'due', deal: d, sort: -1000 + diff, title: `${d.brand}`, sub: `已發布 ${-diff} 天還沒收款（${fmtMD(d.date)}發布），可以追款了` });
+    }
+  }
+  return out.sort((a, b) => a.sort - b.sort);
+}
+function renderReminders() {
+  const list = reminders();
+  const badge = $('#remindCount');
+  badge.hidden = !list.length;
+  badge.textContent = String(list.length);
+  $('#tab-cal').setAttribute('aria-label', list.length ? `檔期月曆，${list.length} 件要注意的事` : '檔期月曆');
+  const ul = $('#remindList');
+  ul.innerHTML = '';
+  if (!list.length) {
+    const li = document.createElement('li'); li.className = 'none';
+    li.textContent = `未來 7 天沒有要發的業配，也沒有發布超過 ${data.rules.payDays} 天還沒收的款。`;
+    ul.appendChild(li);
+    return;
+  }
+  for (const r of list) {
+    const li = document.createElement('li');
+    const b = document.createElement('button');
+    b.type = 'button';
+    const ic = document.createElement('span'); ic.className = `ri ${r.kind}`; ic.textContent = r.kind === 'soon' ? '⏰' : '💰'; ic.setAttribute('aria-hidden', 'true');
+    const t = document.createElement('span'); t.className = 'rt';
+    const st = document.createElement('strong'); st.textContent = r.title;
+    const sp = document.createElement('span'); sp.textContent = r.sub;
+    t.append(st, sp);
+    const a = document.createElement('span'); a.className = 'ra'; a.textContent = money(r.deal.amount);
+    b.append(ic, t, a);
+    b.addEventListener('click', () => openDeal(r.deal));
+    li.appendChild(b);
+    ul.appendChild(li);
+  }
+}
+
+function renderCal() {
+  renderReminders();
+  const { y, m } = view;
+  cEl.title.textContent = `${y} 年 ${m + 1} 月`;
+  const first = new Date(y, m, 1);
+  const start = new Date(y, m, 1 - first.getDay());
+  const todayISO = toISO(new Date());
+  const monthPrefix = `${y}-${pad(m + 1)}`;
+  const byDate = new Map();
+  for (const d of data.deals) { if (!byDate.has(d.date)) byDate.set(d.date, []); byDate.get(d.date).push(d); }
+  const conflictIds = new Set();
+  for (const d of data.deals) if (conflictsOf(d).length) conflictIds.add(d.id);
+
+  cEl.grid.innerHTML = '';
+  const headRow = document.createElement('div');
+  headRow.setAttribute('role', 'row');
+  headRow.style.display = 'contents';
+  for (const w of WEEK) { const h = document.createElement('div'); h.className = 'dow'; h.setAttribute('role', 'columnheader'); h.textContent = w; headRow.appendChild(h); }
+  cEl.grid.appendChild(headRow);
+  const weeks = Math.ceil((first.getDay() + new Date(y, m + 1, 0).getDate()) / 7);
+  for (let w = 0; w < weeks; w++) {
+    const row = document.createElement('div');
+    row.setAttribute('role', 'row');
+    row.style.display = 'contents';
+    for (let k = 0; k < 7; k++) {
+      const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + w * 7 + k);
+      const iso = toISO(d);
+      const deals = (byDate.get(iso) || []).slice().sort((a, b) => a.brand.localeCompare(b.brand, 'zh-Hant'));
+      const cell = document.createElement('button');
+      cell.type = 'button';
+      cell.setAttribute('role', 'gridcell');
+      cell.className = 'day' + (iso.startsWith(monthPrefix) ? '' : ' out') + (iso === todayISO ? ' today' : '');
+      cell.dataset.date = iso;
+      const dn = document.createElement('span');
+      dn.className = 'dn';
+      dn.textContent = d.getDate();
+      cell.appendChild(dn);
+      const dots = document.createElement('span');
+      dots.className = 'dots';
+      for (const x of deals) {
+        const chip = document.createElement('span');
+        chip.className = `chip st-${x.status}` + (conflictIds.has(x.id) ? ' conflict' : '');
+        chip.style.setProperty('--c', catColor(x.category));
+        chip.textContent = x.brand;
+        cell.appendChild(chip);
+        const dot = document.createElement('i');
+        dot.className = 'dot';
+        dot.style.setProperty('--c', catColor(x.category));
+        dots.appendChild(dot);
+      }
+      cell.appendChild(dots);
+      const desc = deals.length ? `，${deals.length} 筆檔期：${deals.map((x) => `${x.brand}（${x.category}，${statusLabel(x.status)}）`).join('、')}` : '，沒有檔期';
+      cell.setAttribute('aria-label', `${d.getMonth() + 1} 月 ${d.getDate()} 日 星期${WEEK[d.getDay()]}${desc}`);
+      cell.addEventListener('click', () => openDay(iso));
+      row.appendChild(cell);
+    }
+    cEl.grid.appendChild(row);
+  }
+
+  // 本月統計與清單
+  const inMonth = data.deals.filter((d) => d.date.startsWith(monthPrefix)).sort((a, b) => a.date.localeCompare(b.date));
+  const sum = (arr) => arr.reduce((s, d) => s + d.amount, 0);
+  cEl.stC.textContent = money(sum(inMonth.filter((d) => ['confirmed', 'published', 'paid'].includes(d.status))));
+  cEl.stU.textContent = money(sum(inMonth.filter((d) => ['confirmed', 'published'].includes(d.status))));
+  cEl.stT.textContent = money(sum(inMonth.filter((d) => d.status === 'talk')));
+  cEl.listTitle.textContent = `${m + 1} 月檔期（${inMonth.length} 筆）`;
+  cEl.list.innerHTML = '';
+  if (!inMonth.length) {
+    const p = document.createElement('p'); p.className = 'empty'; p.textContent = '這個月還沒有檔期。點月曆上的日期，或按「新增檔期」。';
+    cEl.list.appendChild(p);
+  }
+  for (const d of inMonth) cEl.list.appendChild(dealRow(d, conflictIds.has(d.id)));
+  renderLegend();
+}
+function dealRow(d, conflict) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'deal';
+  b.style.setProperty('--c', catColor(d.category));
+  const dd = document.createElement('span'); dd.className = 'd'; dd.textContent = fmtMD(d.date);
+  const body = document.createElement('span'); body.className = 'b';
+  const strong = document.createElement('strong'); strong.textContent = d.brand;
+  const sub = document.createElement('span'); sub.textContent = `${d.category}${d.note ? '｜' + d.note : ''}`;
+  body.append(strong, sub);
+  const mm = document.createElement('span'); mm.className = 'm';
+  mm.append(document.createTextNode(money(d.amount)));
+  const br = document.createElement('br');
+  const badge = document.createElement('span'); badge.className = `badge ${d.status}`; badge.textContent = statusLabel(d.status);
+  mm.append(br, badge);
+  if (conflict) { const w = document.createElement('span'); w.className = 'badge warn'; w.textContent = '撞期'; w.style.marginLeft = '4px'; mm.append(w); }
+  b.append(dd, body, mm);
+  b.setAttribute('aria-label', `${fmtMD(d.date)}，${d.brand}，${d.category}，${money(d.amount)}，${statusLabel(d.status)}${conflict ? '，同類別撞期' : ''}。按一下編輯`);
+  b.addEventListener('click', () => openDeal(d));
+  return b;
+}
+$('#calPrev').addEventListener('click', () => { view.m--; if (view.m < 0) { view.m = 11; view.y--; } renderCal(); });
+$('#calNext').addEventListener('click', () => { view.m++; if (view.m > 11) { view.m = 0; view.y++; } renderCal(); });
+$('#calToday').addEventListener('click', () => { const n = new Date(); view = { y: n.getFullYear(), m: n.getMonth() }; renderCal(); });
+$('#calAdd').addEventListener('click', () => {
+  const n = new Date();
+  const iso = view.y === n.getFullYear() && view.m === n.getMonth() ? toISO(n) : toISO(new Date(view.y, view.m, 1));
+  openDeal(null, { date: iso });
+});
+
+/* ================= 檔期表單 ================= */
+const dEl = {
+  dlg: $('#dealDlg'), form: $('#dealForm'), title: $('#dealTitle'), dayDeals: $('#dayDeals'),
+  brand: $('#dBrand'), cat: $('#dCat'), date: $('#dDate'), amount: $('#dAmount'), status: $('#dStatus'), excl: $('#dExcl'), note: $('#dNote'),
+  conflict: $('#dConflict'), del: $('#dDelete'), cancel: $('#dCancel'), save: $('#dSave'),
+  brandErr: $('#dBrandErr'), dateErr: $('#dDateErr'), amountErr: $('#dAmountErr'), exclErr: $('#dExclErr'),
+};
+fillCatSelect(dEl.cat);
+for (const s of STATUSES) { const o = document.createElement('option'); o.value = s.id; o.textContent = s.label; dEl.status.appendChild(o); }
+let editing = null;          // 正在編輯的檔期 id；null 代表新增
+let conflictAck = '';        // 使用者已確認過的撞期組合，再按一次儲存才會存
+let lastFocus = null;
+
+function openDay(iso) {
+  const deals = data.deals.filter((d) => d.date === iso);
+  if (!deals.length) { openDeal(null, { date: iso }); return; }
+  openDeal(null, { date: iso }, deals);
+}
+function openDeal(deal, preset = {}, dayList = null) {
+  lastFocus = document.activeElement;
+  editing = deal ? deal.id : null;
+  conflictAck = '';
+  const v = deal || {
+    brand: '', category: '保養品', date: toISO(new Date()), amount: '', status: 'talk', exclDays: 0, note: '', ...preset,
+  };
+  dEl.title.textContent = deal ? '編輯檔期' : (dayList ? `${fmtMD(v.date)} 的檔期` : '新增檔期');
+  dEl.dayDeals.innerHTML = '';
+  if (dayList) {
+    for (const d of dayList) dEl.dayDeals.appendChild(dealRow(d, conflictsOf(d).length > 0));
+    const h = document.createElement('h3');
+    h.textContent = '在這天再加一筆';
+    h.style.margin = '14px 0 8px';
+    h.style.fontSize = '15px';
+    dEl.dayDeals.appendChild(h);
+  }
+  dEl.brand.value = v.brand;
+  dEl.cat.value = v.category;
+  dEl.date.value = v.date;
+  dEl.amount.value = v.amount === '' ? '' : NF.format(v.amount);
+  dEl.status.value = v.status;
+  dEl.excl.value = String(v.exclDays ?? 0);
+  dEl.note.value = v.note || '';
+  dEl.del.hidden = !deal;
+  for (const k of ['brandErr', 'dateErr', 'amountErr', 'exclErr']) dEl[k].textContent = '';
+  for (const k of ['brand', 'date', 'amount', 'excl']) dEl[k].removeAttribute('aria-invalid');
+  dEl.save.textContent = '儲存';
+  updateConflict();
+  if (!dEl.dlg.open) dEl.dlg.showModal();
+  (dayList ? dEl.dlg.querySelector('.deal') : dEl.brand).focus();
+}
+function readForm() {
+  const errs = {};
+  const brand = dEl.brand.value.trim();
+  if (!brand) errs.brand = '請填品牌名稱。';
+  const date = dEl.date.value;
+  if (!validISO(date)) errs.date = '請選發布日。';
+  const amount = parseNum(dEl.amount.value);
+  if (dEl.amount.value.trim() === '') errs.amount = '請填金額，還不確定可以先填 0。';
+  else if (!Number.isFinite(amount) || amount < 0 || amount > 99999999) errs.amount = '金額要是 0 到 99,999,999 之間的數字。';
+  let excl = dEl.excl.value.trim() === '' ? 0 : parseNum(dEl.excl.value);
+  if (!Number.isInteger(excl) || excl < 0 || excl > 365) errs.excl = '排他天數要是 0 到 365 的整數。';
+  return {
+    errs,
+    deal: { id: editing || '__new', brand: brand.slice(0, 40), category: dEl.cat.value, date, amount: Number.isFinite(amount) ? Math.round(amount) : 0, status: dEl.status.value, exclDays: Number.isInteger(excl) ? excl : 0, note: dEl.note.value.trim().slice(0, 300) },
+  };
+}
+function updateConflict() {
+  const { deal } = readForm();
+  const cs = conflictsOf(deal);
+  dEl.conflict.innerHTML = '';
+  if (!cs.length) { dEl.save.textContent = '儲存'; return cs; }
+  const p = document.createElement('p');
+  p.style.margin = '0 0 4px';
+  p.textContent = `注意：跟 ${cs.length} 筆同類別（${deal.category}）的檔期太近，可能違反排他條款：`;
+  dEl.conflict.appendChild(p);
+  const ul = document.createElement('ul');
+  ul.style.margin = '0';
+  ul.style.paddingLeft = '18px';
+  for (const c of cs) {
+    const li = document.createElement('li');
+    const gap = Math.abs(dayDiff(c.date, deal.date));
+    const need = Math.max(c.exclDays || 0, deal.exclDays || 0);
+    li.textContent = `${c.brand}（${fmtMD(c.date)}，${statusLabel(c.status)}）只隔 ${gap} 天，排他期是前後 ${need} 天`;
+    ul.appendChild(li);
+  }
+  dEl.conflict.appendChild(ul);
+  return cs;
+}
+for (const k of ['brand', 'cat', 'date', 'excl']) {
+  dEl[k].addEventListener('input', () => { conflictAck = ''; updateConflict(); });
+  dEl[k].addEventListener('change', () => { conflictAck = ''; updateConflict(); });
+}
+for (const k of ['brand', 'date', 'amount', 'excl']) {
+  dEl[k].addEventListener('input', () => { dEl[k + 'Err'].textContent = ''; dEl[k].removeAttribute('aria-invalid'); });
+}
+dEl.amount.addEventListener('blur', () => {
+  const n = parseNum(dEl.amount.value);
+  if (Number.isFinite(n) && n >= 0) dEl.amount.value = NF.format(Math.round(n));
+});
+dEl.form.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const { errs, deal } = readForm();
+  for (const k of ['brand', 'date', 'amount', 'excl']) {
+    dEl[k + 'Err'].textContent = errs[k] || '';
+    if (errs[k]) dEl[k].setAttribute('aria-invalid', 'true'); else dEl[k].removeAttribute('aria-invalid');
+  }
+  const firstErr = ['brand', 'date', 'amount', 'excl'].find((k) => errs[k]);
+  if (firstErr) { dEl[firstErr].focus(); return; }
+  const cs = updateConflict();
+  const sig = cs.map((c) => c.id).sort().join(',') + '|' + deal.date + '|' + deal.category;
+  if (cs.length && conflictAck !== sig) {
+    conflictAck = sig;
+    dEl.save.textContent = '我知道了，還是儲存';
+    dEl.conflict.focus && dEl.conflict.setAttribute('tabindex', '-1');
+    dEl.conflict.focus();
+    return;
+  }
+  if (editing) {
+    const i = data.deals.findIndex((d) => d.id === editing);
+    if (i >= 0) data.deals[i] = { ...deal, id: editing };
+  } else {
+    data.deals.push({ ...deal, id: uid() });
+  }
+  save();
+  const d = fromISO(deal.date);
+  view = { y: d.getFullYear(), m: d.getMonth() };
+  closeDeal();
+  renderCal();
+});
+dEl.del.addEventListener('click', () => {
+  if (!editing) return;
+  const d = data.deals.find((x) => x.id === editing);
+  if (!d || !confirm(`確定要刪除「${d.brand}」這筆檔期嗎？`)) return;
+  data.deals = data.deals.filter((x) => x.id !== editing);
+  save(); closeDeal(); renderCal();
+});
+dEl.cancel.addEventListener('click', closeDeal);
+dEl.dlg.addEventListener('close', () => {
+  if (lastFocus && document.contains(lastFocus)) lastFocus.focus();
+});
+function closeDeal() { if (dEl.dlg.open) dEl.dlg.close(); }
+
+/* ================= 設定 ================= */
+function numInput(value, label, onValid, opts) {
+  const inp = document.createElement('input');
+  inp.type = 'text';
+  inp.inputMode = opts.decimal ? 'decimal' : 'numeric';
+  inp.value = NF.format(value);
+  inp.setAttribute('aria-label', label);
+  inp.addEventListener('input', () => {
+    const n = parseNum(inp.value);
+    const ok = Number.isFinite(n) && n >= opts.min && n <= opts.max && (opts.decimal || Number.isInteger(n));
+    inp.setAttribute('aria-invalid', String(!ok));
+    opts.err.textContent = ok ? '' : `「${label}」要是 ${NF.format(opts.min)} 到 ${NF.format(opts.max)} 之間的${opts.decimal ? '數字' : '整數'}。`;
+    if (ok) { onValid(n); save(); flashSaved(); }
+  });
+  inp.addEventListener('blur', () => {
+    const n = parseNum(inp.value);
+    if (Number.isFinite(n) && n >= opts.min && n <= opts.max) inp.value = NF.format(n);
+  });
+  return inp;
+}
+function flashSaved() {
+  const el = $('#setSaved');
+  el.textContent = storageOK ? '已自動儲存。' : '這個瀏覽器不能存資料，關掉後設定會不見。';
+  clearTimeout(el._t);
+  el._t = setTimeout(() => { el.textContent = ''; }, 2500);
+}
+function renderSettings() {
+  const accBody = $('#setAccounts');
+  const accErr = $('#setAccErr');
+  accBody.innerHTML = '';
+  for (const p of PLATFORMS) {
+    const tr = document.createElement('tr');
+    const th = document.createElement('th'); th.scope = 'row'; th.textContent = p.label;
+    const td1 = document.createElement('td');
+    td1.appendChild(numInput(data.account[p.id].followers, `${p.label} 粉絲數`, (n) => { data.account[p.id].followers = n; }, { min: 0, max: 100000000, err: accErr }));
+    const td2 = document.createElement('td');
+    td2.appendChild(numInput(data.account[p.id].er, `${p.label} 互動率`, (n) => { data.account[p.id].er = n; }, { min: 0, max: 100, decimal: true, err: accErr }));
+    tr.append(th, td1, td2);
+    accBody.appendChild(tr);
+  }
+  const rateBody = $('#setRates');
+  rateBody.innerHTML = '';
+  for (const f of FORMATS) {
+    const tr = document.createElement('tr');
+    const th = document.createElement('th'); th.scope = 'row'; th.textContent = f.label;
+    const td = document.createElement('td');
+    td.appendChild(numInput(data.rates[f.id], `${f.label} 每千粉單價`, (n) => { data.rates[f.id] = n; }, { min: 0, max: 100000, err: accErr }));
+    tr.append(th, td);
+    rateBody.appendChild(tr);
+  }
+  const rules = $('#setRules');
+  const ruleErr = $('#setRuleErr');
+  rules.innerHTML = '';
+  const defs = [
+    ['baseEr', '互動率基準（%）', '高於基準加價、低於基準減價，最多 ±50%', 0.1, 100, true],
+    ['licensePer30', '授權每 30 天加價（%）', '以內容費計算', 0, 500, true],
+    ['exclusive', '獨家加價（%）', '以內容費計算', 0, 500, true],
+    ['rush', '急件加價（%）', '以內容費計算', 0, 500, true],
+    ['floorPct', '底價＝報價打幾折（%）', '例如 10 代表底價是報價的 9 成', 0, 90, true],
+    ['exclDays', '獨家時的預設排他天數', '加入檔期時自動帶入', 0, 365, false],
+    ['payDays', '發布後幾天沒收款要提醒', '月曆上方的追款提醒', 1, 365, false],
+    ['withhold', '個人收款：扣繳率（%）', '常見為 10%，依實際扣繳憑單為準', 0, 50, true],
+    ['nhi', '個人收款：二代健保補充保費率（%）', '依健保署公告費率調整', 0, 20, true],
+    ['taxThreshold', '扣繳／補充保費門檻（元）', '單次給付超過才扣繳、達到就扣保費', 0, 1000000, false],
+    ['vat', '開發票：營業稅率（%）', '一般為 5%', 0, 50, true],
+  ];
+  for (const [key, label, hint, min, max, dec] of defs) {
+    const f = document.createElement('div');
+    f.className = 'field';
+    const id = 'rule-' + key;
+    const lab = document.createElement('label'); lab.htmlFor = id; lab.textContent = label;
+    const inp = numInput(data.rules[key], label, (n) => { data.rules[key] = n; }, { min, max, decimal: dec, err: ruleErr });
+    inp.id = id;
+    inp.removeAttribute('aria-label');
+    const h = document.createElement('span'); h.className = 'hint'; h.textContent = hint;
+    f.append(lab, inp, h);
+    rules.appendChild(f);
+  }
+}
+/* ================= 備份 ================= */
+function backupMsg(text, ok) {
+  const el = $('#backupMsg');
+  el.style.color = ok ? 'var(--ok)' : 'var(--bad)';
+  el.textContent = text;
+}
+$('#exportBtn').addEventListener('click', () => {
+  try {
+    const payload = { app: 'kol-deal-book', version: 1, exportedAt: new Date().toISOString(), data };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    const n = new Date();
+    a.href = URL.createObjectURL(blob);
+    a.download = `業配檔期報價本_備份_${n.getFullYear()}${pad(n.getMonth() + 1)}${pad(n.getDate())}.json`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    backupMsg(`已匯出備份（${data.deals.length} 筆檔期）。檔案在你的「下載」資料夾。`, true);
+  } catch (e) {
+    backupMsg('匯出失敗，這個瀏覽器可能不允許下載檔案。', false);
+  }
+});
+$('#importBtn').addEventListener('click', () => $('#importFile').click());
+$('#importFile').addEventListener('change', async (e) => {
+  const file = e.target.files && e.target.files[0];
+  e.target.value = '';
+  if (!file) return;
+  if (file.size > 5 * 1024 * 1024) { backupMsg('這個檔案太大了，不像是這個工具匯出的備份。', false); return; }
+  let parsed;
+  try { parsed = JSON.parse(await file.text()); }
+  catch (err) { backupMsg('讀不懂這個檔案，請選擇用「匯出備份」存下來的 .json 檔。', false); return; }
+  const src = parsed && parsed.app === 'kol-deal-book' ? parsed.data : null;
+  if (!src || !Array.isArray(src.deals)) { backupMsg('這不是業配檔期報價本的備份檔，請選擇用「匯出備份」存下來的檔案。', false); return; }
+  const next = sanitize(src);
+  if (!confirm(`備份裡有 ${next.deals.length} 筆檔期。匯入會取代這台裝置上現在的所有資料，確定嗎？`)) return;
+  data = next;
+  save();
+  renderSettings();
+  renderQuote();
+  renderReminders();
+  backupMsg(`已匯入 ${next.deals.length} 筆檔期和你的設定。`, true);
+});
+
+$('#resetDemo').addEventListener('click', () => {
+  if (!confirm('確定要清空你輸入的所有資料，改回示範資料嗎？這個動作不能復原。')) return;
+  data = demoData();
+  save();
+  renderSettings();
+  renderQuote();
+  renderReminders();
+  flashSaved();
+});
+
+/* ================= 啟動 ================= */
+renderSettings();
+renderQuote();
+renderReminders();
+let startTab = $('#tab-quote');
+try { const t = sessionStorage.getItem('kol-tab'); if (t && document.getElementById(t)) startTab = document.getElementById(t); } catch (e) { /* 預設第一頁 */ }
+selectTab(startTab);
+})();
+</script>
+</body>
+</html>
